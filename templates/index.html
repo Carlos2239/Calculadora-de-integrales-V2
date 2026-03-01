@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Integrales Pro</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- MathJax -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.20.0.min.js"></script>
+
+    <!-- html2pdf.js para Exportación a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Hoja de estilos -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <!-- App Container Layout -->
+    <div class="app-layout">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M12 2v20"></path>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Integral<span class="highlight">Pro</span></span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Calculadora
+                </button>
+                <button class="nav-item" id="btn-history-toggle">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Historial
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="theme-toggle" title="Cambiar Tema">
+                    <!-- Icono inyectado por JS -->
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Historial Panel -->
+        <div id="history-panel" class="history-drawer">
+            <div class="drawer-header">
+                <div>
+                    <h3>Memoria & Timeline</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);" id="history-stats">0 integrales guardadas
+                    </p>
+                </div>
+                <button id="btn-close-history" class="btn-close">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="history-search">
+                <input type="text" id="history-search-input" placeholder="Buscar función..." autocomplete="off">
+            </div>
+
+            <div id="history-list" class="drawer-content timeline-container"></div>
+        </div>
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <header class="workspace-header">
+                <div>
+                    <h1>Solucionador Matemático Avanzado</h1>
+                    <p>Resolución paso a paso impulsada por un motor algebraico estructurado.</p>
+                </div>
+                <div class="workspace-actions">
+                    <button class="btn-icon" id="btn-settings" title="Configuración Avanzada">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+                            fill="none">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <nav class="workspace-tabs">
+                <button class="ws-tab active" data-target="tab-calculus">Cálculo Principal</button>
+                <button class="ws-tab" data-target="tab-analysis">Análisis de Función</button>
+                <button class="ws-tab" data-target="tab-compare">Comparador</button>
+            </nav>
+
+            <div class="content-scroll">
+
+                <!-- Tab: Cálculo Principal -->
+                <div class="ws-tab-pane active" id="tab-calculus">
+                    <!-- Panel de Entrada -->
+                    <section class="glass-card input-section">
+                        <div class="input-display">
+                            <label for="function-input">Definición de \( f(x) \)</label>
+                            <div class="input-wrapper">
+                                <span class="integral-symbol">∫</span>
+                                <input type="text" id="function-input" placeholder="Escribe tu función..."
+                                    autocomplete="off">
+                                <span class="dx">dx</span>
+                            </div>
+                        </div>
+
+                        <div class="config-grid">
+                            <div class="form-group">
+                                <label for="integral-type">Modo Operativo</label>
+                                <div class="select-wrapper">
+                                    <select id="integral-type">
+                                        <option value="indefinite">Antiderivada (Indefinida)</option>
+                                        <option value="definite">Evaluación Exacta (Definida)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group bounds-group" id="bounds-group" style="display: none;">
+                                <label>Dominio de Integración</label>
+                                <div class="bounds-inputs">
+                                    <input type="text" id="lower-limit" placeholder="Límite Inferior (a)"
+                                        autocomplete="off">
+                                    <span>&rarr;</span>
+                                    <input type="text" id="upper-limit" placeholder="Límite Superior (b)"
+                                        autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="graph-range">Ventana Visual (Eje X)</label>
+                                <div class="select-wrapper">
+                                    <select id="graph-range">
+                                        <option value="-5,5">[-5, 5]</option>
+                                        <option value="-10,10" selected>[-10, 10]</option>
+                                        <option value="-20,20">[-20, 20]</option>
+                                        <option value="-50,50">[-50, 50]</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción y Teclado -->
+                        <div class="action-footer">
+                            <div class="keyboard-toggle">
+                                <button class="btn btn-secondary" id="btn-toggle-keyboard" title="Teclado Matemático">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
+                                        stroke-width="2" fill="none">
+                                        <rect x="3" y="11" width="18" height="10" rx="2" ry="2"></rect>
+                                        <path d="M7 15h.01"></path>
+                                        <path d="M12 15h.01"></path>
+                                        <path d="M17 15h.01"></path>
+                                    </svg>
+                                    <span>Teclado</span>
+                                </button>
+                            </div>
+                            <div class="primary-actions">
+                                <button class="btn btn-secondary" id="btn-clear">
+                                    <span>Refrescar</span>
+                                </button>
+                                <button class="btn btn-primary" id="btn-solve">
+                                    <span id="solve-text">Resolver Integral</span>
+                                    <div id="solve-spinner" class="spinner hidden"></div>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div id="error-alert" class="alert error" style="display: none;"></div>
+
+                    <!-- Resultados Workspace -->
+                    <section class="results-workspace" id="results-section" style="display: none;">
+
+                        <!-- Resumen del Resultado -->
+                        <div class="glass-card result-summary">
+                            <div class="card-header-flex">
+                                <h3>Solución Estructurada</h3>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button id="btn-export-pdf" class="btn-icon" title="Exportar resolución a PDF">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
+                                            stroke-width="2" fill="none">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                                            <polyline points="10 9 9 9 8 9"></polyline>
+                                        </svg>
+                                        <span>PDF</span>
+                                    </button>
+                                    <button id="btn-copy" class="btn-icon" title="Copiar código LaTeX">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
+                                            stroke-width="2" fill="none">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                        <span>LaTeX</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="final-result" class="math-display"></div>
+                        </div>
+
+                        <div class="results-grid">
+                            <!-- Pasos a Paso -->
+                            <div class="glass-card steps-card">
+                                <h3>Lógica de Resolución</h3>
+                                <div id="steps-list" class="steps-container"></div>
+                            </div>
+
+                            <!-- Gráfica -->
+                            <div class="glass-card graph-card">
+                                <div class="card-header-flex">
+                                    <h3>Visualización Interactiva</h3>
+                                    <div class="graph-toggle">
+                                        <label>f(x)</label>
+                                        <label class="switch">
+                                            <input type="checkbox" id="dual-graph-switch">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <label>+ F(x)</label>
+                                    </div>
+                                </div>
+                                <div id="plot-container"></div>
+                            </div>
+                        </div>
+
+                    </section>
+                </div> <!-- Fin Tab Cálculo Principal -->
+
+                <!-- Tab: Análisis de Función -->
+                <div class="ws-tab-pane" id="tab-analysis" style="display: none;">
+                    <section class="glass-card analysis-card">
+                        <div class="card-header-flex">
+                            <h3>Propiedades Matemáticas Dinámicas</h3>
+                            <button class="btn btn-primary btn-sm" id="btn-analyze-func">Analizar Función
+                                Actual</button>
+                        </div>
+
+                        <div id="analysis-spinner" class="spinner hidden" style="margin: 2rem auto;"></div>
+
+                        <div id="analysis-results" style="display: none;">
+                            <div class="analysis-grid">
+                                <div class="metric-box">
+                                    <span class="metric-label">Tipo de Función</span>
+                                    <span class="metric-value" id="an-tipo">-</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Paridad</span>
+                                    <span class="metric-value" id="an-paridad">-</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Complejidad Estimada</span>
+                                    <span class="metric-value" id="an-complejidad">-</span>
+                                </div>
+                            </div>
+
+                            <div class="analysis-details">
+                                <h4>Puntos Críticos ( f'(x) = 0 )</h4>
+                                <div id="an-criticos" class="math-display-small">-</div>
+
+                                <h4>Intersecciones (Eje X)</h4>
+                                <div id="an-raices" class="math-display-small">-</div>
+
+                                <h4>Intersecciones (Eje Y)</h4>
+                                <div id="an-yint" class="math-display-small">-</div>
+                            </div>
+
+                            <div class="investigator-data" id="investigator-data" style="display: none;">
+                                <hr>
+                                <h4>⚙ Modo Investigador Activo</h4>
+                                <p><strong>Primera Derivada f'(x):</strong></p>
+                                <div id="an-df" class="math-display-small">-</div>
+                                <br>
+                                <p><strong>Segunda Derivada f''(x):</strong></p>
+                                <div id="an-ddf" class="math-display-small">-</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab: Comparador -->
+                <div class="ws-tab-pane" id="tab-compare" style="display: none;">
+                    <section class="glass-card">
+                        <h3>Comparador Multivariable</h3>
+                        <p class="text-muted">Próximamente: Vista dividida interactiva para comparar f(x) y g(x)
+                            simultáneamente con análisis de área entre curvas y gráficos 3D iterativos.</p>
+                    </section>
+                </div>
+
+                <!-- Mathematical Keyboard Panel -->
+                <div class="keyboard-panel collapsed" id="math-keyboard">
+                    <div class="keyboard-header">
+                        <div class="keyboard-tabs">
+                            <button class="tab-btn active" data-tab="basic">Básico</button>
+                            <button class="tab-btn" data-tab="trig">Trigonometría</button>
+                            <button class="tab-btn" data-tab="calc">Cálculo & Func</button>
+                        </div>
+                        <button class="btn-close-kb" id="btn-close-keyboard">&times;</button>
+                    </div>
+                    <div class="keyboard-body">
+                        <!-- Básico -->
+                        <div class="kb-tab-content active" id="kb-basic">
+                            <button class="key" data-val="7">7</button>
+                            <button class="key" data-val="8">8</button>
+                            <button class="key" data-val="9">9</button>
+                            <button class="key btn-op" data-val="/">/</button>
+
+                            <button class="key" data-val="4">4</button>
+                            <button class="key" data-val="5">5</button>
+                            <button class="key" data-val="6">6</button>
+                            <button class="key btn-op" data-val="*">*</button>
+
+                            <button class="key" data-val="1">1</button>
+                            <button class="key" data-val="2">2</button>
+                            <button class="key" data-val="3">3</button>
+                            <button class="key btn-op" data-val="-">-</button>
+
+                            <button class="key" data-val="0">0</button>
+                            <button class="key" data-val=".">.</button>
+                            <button class="key" data-val="x">x</button>
+                            <button class="key btn-op" data-val="+">+</button>
+
+                            <button class="key btn-func" data-val="**">^</button>
+                            <button class="key btn-func" data-val="sqrt(">√</button>
+                            <button class="key btn-func" data-val="(">(</button>
+                            <button class="key btn-func" data-val=")">)</button>
+                        </div>
+                        <!-- Trigonometría -->
+                        <div class="kb-tab-content" id="kb-trig">
+                            <button class="key btn-func" data-val="sin(">sin</button>
+                            <button class="key btn-func" data-val="cos(">cos</button>
+                            <button class="key btn-func" data-val="tan(">tan</button>
+                            <button class="key btn-func" data-val="pi">π</button>
+
+                            <button class="key btn-func" data-val="asin(">asin</button>
+                            <button class="key btn-func" data-val="acos(">acos</button>
+                            <button class="key btn-func" data-val="atan(">atan</button>
+                            <button class="key btn-func" data-val="E">e</button>
+
+                            <button class="key btn-func" data-val="sinh(">sinh</button>
+                            <button class="key btn-func" data-val="cosh(">cosh</button>
+                            <button class="key btn-func" data-val="tanh(">tanh</button>
+                            <button class="key btn-op" data-val=",">,</button>
+                        </div>
+                        <!-- Cálculo -->
+                        <div class="kb-tab-content" id="kb-calc">
+                            <button class="key btn-func" data-val="log(">log</button>
+                            <button class="key btn-func" data-val="ln(">ln</button>
+                            <button class="key btn-func" data-val="abs(">abs</button>
+                            <button class="key action-key" id="kb-backspace">⌫</button>
+
+                            <button class="key action-key" id="kb-clear">C</button>
+                            <button class="key action-key" id="kb-space">Spc</button>
+                            <button class="key action-key" id="kb-left">←</button>
+                            <button class="key action-key" id="kb-right">→</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modal Configuración -->
+        <div class="modal-overlay" id="settings-modal">
+            <div class="glass-card modal-content">
+                <div class="card-header-flex">
+                    <h3>Configuración Avanzada</h3>
+                    <button class="btn-close-kb" id="btn-close-settings">&times;</button>
+                </div>
+
+                <div class="settings-group">
+                    <label class="toggle-control">
+                        <span>Modo Investigador (Mostrar Derivadas)</span>
+                        <input type="checkbox" id="setting-investigator">
+                        <div class="toggle-slider"></div>
+                    </label>
+                </div>
+
+                <div class="settings-group">
+                    <label class="toggle-control">
+                        <span>Animaciones Reducidas</span>
+                        <input type="checkbox" id="setting-animations">
+                        <div class="toggle-slider"></div>
+                    </label>
+                </div>
+
+                <div class="settings-group">
+                    <label>Precisión Decimal (Gráficos)</label>
+                    <select id="setting-precision" class="form-select">
+                        <option value="4">4 decimales</option>
+                        <option value="6">6 decimales</option>
+                        <option value="8">8 decimales</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulos ES6 -->
+    <script type="module" src="/static/js/app.js"></script>
+</body>
+
+</html>
